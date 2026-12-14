@@ -1,0 +1,34 @@
+name: Atualizar Lista IPTV
+
+on:
+  schedule:
+    # Agenda a execução automática a cada 6 horas
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Permite que você execute manualmente se quiser
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Baixar Código do Repositório
+      uses: actions/checkout@v3
+
+    - name: Configurar o Python
+      uses: actions/setup-python@v4
+      with:
+        python-node-version: '3.10'
+
+    - name: Instalar Dependências
+      run: |
+        pip install requests
+
+    - name: Executar o Script Verificador
+      run: python gerar_lista.py
+
+    - name: Salvar e Atualizar Repositório
+      run: |
+        git config --global user.name "IPTV Bot"
+        git config --global user.email "bot@iptv.com"
+        git add lista_automatica.m3u
+        git commit -m "Lista atualizada automaticamente" || exit 0
+        git push
